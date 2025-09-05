@@ -19,6 +19,7 @@ import {
   DollarSign
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import Navigation from "./Navigation";
 
 interface Alert {
   id: string;
@@ -36,6 +37,7 @@ interface Alert {
 const AlertsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRisk, setSelectedRisk] = useState<string>("ALL");
+  const [showAllAlerts, setShowAllAlerts] = useState(false);
 
   // Mock alert data
   const alerts: Alert[] = [
@@ -151,8 +153,16 @@ const AlertsPage = () => {
     }
   };
 
+  const handleViewAll = () => {
+    setShowAllAlerts(!showAllAlerts);
+  };
+
+  const displayedAlerts = showAllAlerts ? alerts : alerts.slice(0, 3);
+
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
@@ -277,15 +287,23 @@ const AlertsPage = () => {
                 {filteredAlerts.filter(alert => alert.status === 'ACTIVE').length} Active
               </Badge>
             </div>
-            <Button className="cyber-button">
-              <Eye className="h-4 w-4 mr-2" />
-              View All
-            </Button>
+              <Button 
+                className="cyber-button"
+                onClick={handleViewAll}
+              >
+                <Eye className="h-4 w-4 mr-2" />
+                {showAllAlerts ? 'Show Less' : 'View All'}
+              </Button>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {filteredAlerts.map((alert) => (
+            <div className="space-y-4">
+              {displayedAlerts.filter(alert => 
+                selectedRisk === "ALL" || alert.riskLevel === selectedRisk
+              ).filter(alert =>
+                alert.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                alert.username.toLowerCase().includes(searchTerm.toLowerCase())
+              ).map((alert) => (
               <div key={alert.id} className="p-6 rounded-lg bg-muted/20 border border-border hover:border-primary/30 transition-all neon-glow">
                 <div className="grid lg:grid-cols-6 gap-4 items-center">
                   {/* Alert ID & Status */}
@@ -399,6 +417,7 @@ const AlertsPage = () => {
             <p className="text-muted-foreground">Total Alert Value</p>
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );

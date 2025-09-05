@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -14,12 +14,14 @@ import {
   BarChart3,
   AlertCircle,
   CheckCircle,
-  XCircle
+  XCircle,
+  FileText
 } from "lucide-react";
 import dashboardHero from "@/assets/dashboard-hero.png";
+import Navigation from "./Navigation";
 
 const Dashboard = () => {
-  const location = useLocation();
+  const navigate = useNavigate();
   const [activeMetric, setActiveMetric] = useState(0);
 
   const metrics = [
@@ -59,48 +61,17 @@ const Dashboard = () => {
     { id: "TX003", risk: "HIGH", amount: "$22,100", time: "8 min ago", status: "blocked" },
   ];
 
-  const navigationItems = [
-    { path: "/", label: "Dashboard", icon: BarChart3 },
-    { path: "/analyzer", label: "Transaction Analyzer", icon: Search },
-    { path: "/transactions", label: "Transactions", icon: Activity },
-    { path: "/alerts", label: "Alerts", icon: AlertCircle },
-  ];
+  const handleAnalyzeTransaction = () => {
+    navigate('/analyzer');
+  };
+
+  const handleViewReport = () => {
+    navigate('/decision-detail');
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="glass-card border-b border-card-border mb-8">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Shield className="h-8 w-8 text-primary animate-pulse-glow" />
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                CriminalAI
-              </h1>
-            </div>
-            <div className="flex space-x-6">
-              {navigationItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.path;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
-                      isActive 
-                        ? "bg-primary/20 text-primary border border-primary/30" 
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="hidden md:block">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <div className="max-w-7xl mx-auto px-6 space-y-8">
         {/* Hero Section */}
@@ -114,11 +85,19 @@ const Dashboard = () => {
                 Protect your organization with AI-powered transaction analysis and real-time threat detection.
               </p>
               <div className="flex space-x-4">
-                <Button className="cyber-button">
+                <Button 
+                  className="cyber-button"
+                  onClick={handleAnalyzeTransaction}
+                >
                   <Upload className="h-4 w-4 mr-2" />
                   Analyze Transactions
                 </Button>
-                <Button variant="outline" className="neon-glow border-primary/30 text-primary">
+                <Button 
+                  variant="outline" 
+                  className="neon-glow border-primary/30 text-primary"
+                  onClick={handleViewReport}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
                   View Reports
                 </Button>
               </div>

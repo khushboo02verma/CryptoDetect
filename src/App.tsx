@@ -7,6 +7,7 @@ import Dashboard from "./components/Dashboard";
 import TransactionAnalyzer from "./components/TransactionAnalyzer";
 import AlertsPage from "./components/AlertsPage";
 import TransactionList from "./components/TransactionList";
+import DecisionDetail from "./components/DecisionDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/analyzer" element={<TransactionAnalyzer />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/transactions" element={<TransactionList />} />
+          <Route path="/decision-detail" element={<DecisionDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

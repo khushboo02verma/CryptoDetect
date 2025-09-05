@@ -16,8 +16,11 @@ import {
   Activity,
   Clock,
   DollarSign,
-  Download
+  Download,
+  CheckCircle,
+  XCircle
 } from "lucide-react";
+import Navigation from "./Navigation";
 
 interface Transaction {
   id: string;
@@ -37,6 +40,27 @@ const TransactionList = () => {
   const [sortField, setSortField] = useState<keyof Transaction>("date");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [filterPayment, setFilterPayment] = useState<string>("ALL");
+
+  const handleAction = (action: string, transactionId: string) => {
+    console.log(`${action} transaction ${transactionId}`);
+    // Here you would implement the actual action logic
+  };
+
+  const handleExport = () => {
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + "Date,Time,User ID,Payment Method,Amount,Status,Risk Level\n"
+      + transactions.map(t => 
+          `${t.date},${t.time},${t.userId},${t.paymentMethod},${t.amount},${t.status},${t.riskScore}`
+        ).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "transactions.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   // Mock transaction data
   const transactions: Transaction[] = [
@@ -202,7 +226,9 @@ const TransactionList = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
@@ -241,7 +267,10 @@ const TransactionList = () => {
                 </Button>
               ))}
             </div>
-            <Button className="cyber-button">
+            <Button 
+              className="cyber-button"
+              onClick={handleExport}
+            >
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
@@ -376,11 +405,29 @@ const TransactionList = () => {
                     </td>
                     <td className="p-4">
                       <div className="flex space-x-1">
-                        <Button size="sm" variant="outline" className="neon-glow">
-                          <Eye className="h-3 w-3" />
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="text-success border-success/30 hover:bg-success/20"
+                          onClick={() => handleAction('approve', txn.id)}
+                        >
+                          <CheckCircle className="h-3 w-3" />
                         </Button>
-                        <Button size="sm" variant="outline" className="neon-glow">
-                          <MoreHorizontal className="h-3 w-3" />
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="text-destructive border-destructive/30 hover:bg-destructive/20"
+                          onClick={() => handleAction('reject', txn.id)}
+                        >
+                          <XCircle className="h-3 w-3" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="text-primary border-primary/30 hover:bg-primary/20"
+                          onClick={() => handleAction('view', txn.id)}
+                        >
+                          <Eye className="h-3 w-3" />
                         </Button>
                       </div>
                     </td>
@@ -391,6 +438,7 @@ const TransactionList = () => {
           </div>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 };

@@ -13,6 +13,7 @@ import {
   Shield,
   Eye
 } from "lucide-react";
+import Navigation from "./Navigation";
 
 interface AnalysisResult {
   transactionId: string;
@@ -142,7 +143,9 @@ const TransactionAnalyzer = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
@@ -330,6 +333,7 @@ const TransactionAnalyzer = () => {
           </Card>
         </div>
       )}
+      </div>
     </div>
   );
 };
