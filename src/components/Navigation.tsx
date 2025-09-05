@@ -5,7 +5,8 @@ import {
   Search, 
   Activity, 
   AlertCircle, 
-  Eye 
+  Eye,
+  LogIn
 } from "lucide-react";
 
 const Navigation = () => {
@@ -29,25 +30,40 @@ const Navigation = () => {
               CriminalAI
             </h1>
           </div>
-          <div className="flex space-x-6">
-            {navigationItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
-                    isActive 
-                      ? "bg-primary/20 text-primary border border-primary/30 neon-glow" 
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span className="hidden md:block">{item.label}</span>
-                </Link>
-              );
-            })}
+          <div className="flex items-center space-x-6">
+            <div className="flex space-x-6">
+              {navigationItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+                      isActive 
+                        ? "bg-primary/20 text-primary border border-primary/30 neon-glow" 
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="hidden md:block">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+            
+            {/* Login Button */}
+            <Link
+              to="/login"
+              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all ${
+                location.pathname === "/login"
+                  ? "bg-primary/20 text-primary border border-primary/30 neon-glow"
+                  : "cyber-button text-primary hover:text-primary-foreground"
+              }`}
+            >
+              <LogIn className="h-4 w-4" />
+              <span className="hidden md:block">Login</span>
+            </Link>
           </div>
         </div>
       </div>

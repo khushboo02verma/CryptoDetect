@@ -8,6 +8,7 @@ import TransactionAnalyzer from "./components/TransactionAnalyzer";
 import AlertsPage from "./components/AlertsPage";
 import TransactionList from "./components/TransactionList";
 import DecisionDetail from "./components/DecisionDetail";
+import LoginPage from "./components/LoginPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -19,6 +20,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<Dashboard />} />
           <Route path="/analyzer" element={<TransactionAnalyzer />} />
           <Route path="/alerts" element={<AlertsPage />} />
