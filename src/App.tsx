@@ -9,6 +9,7 @@ import AlertsPage from "./components/AlertsPage";
 import TransactionList from "./components/TransactionList";
 import DecisionDetail from "./components/DecisionDetail";
 import LoginPage from "./components/LoginPage";
+import CipherWatch from "./components/CipherWatch";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -25,6 +26,7 @@ const App = () => (
           <Route path="/analyzer" element={<TransactionAnalyzer />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/transactions" element={<TransactionList />} />
+          <Route path="/cipher-watch" element={<CipherWatch />} />
           <Route path="/decision-detail" element={<DecisionDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

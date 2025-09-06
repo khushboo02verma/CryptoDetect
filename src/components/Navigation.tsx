@@ -6,7 +6,8 @@ import {
   Activity, 
   AlertCircle, 
   Eye,
-  LogIn
+  LogIn,
+  Target
 } from "lucide-react";
 
 const Navigation = () => {
@@ -17,6 +18,7 @@ const Navigation = () => {
     { path: "/analyzer", label: "Transaction Analyzer", icon: Search },
     { path: "/transactions", label: "Transaction Page", icon: Activity },
     { path: "/alerts", label: "Alerts", icon: AlertCircle },
+    { path: "/cipher-watch", label: "Cipher Watch", icon: Target },
     { path: "/decision-detail", label: "Decision Detail", icon: Eye },
   ];
 
@@ -27,7 +29,7 @@ const Navigation = () => {
           <div className="flex items-center space-x-4">
             <Shield className="h-8 w-8 text-primary animate-pulse-glow" />
             <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              CriminalAI
+              CryptoDetect
             </h1>
           </div>
           <div className="flex items-center space-x-6">

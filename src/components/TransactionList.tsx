@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,149 +18,104 @@ import {
   DollarSign,
   Download,
   CheckCircle,
-  XCircle
+  XCircle,
+  Loader2,
+  AlertCircle
 } from "lucide-react";
 import Navigation from "./Navigation";
+import { apiService } from "@/services/api";
+import { Transaction, TransactionResponse } from "@/types/transaction";
 
-interface Transaction {
-  id: string;
-  date: string;
-  time: string;
-  userId: string;
-  username: string;
-  amount: number;
-  paymentMethod: 'CARD' | 'NET_BANKING' | 'CRYPTO' | 'WALLET';
-  status: 'COMPLETED' | 'PENDING' | 'FAILED' | 'FLAGGED';
-  description: string;
-  riskScore: number;
-}
+// Transaction interface is now imported from types/transaction.ts
 
 const TransactionList = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortField, setSortField] = useState<keyof Transaction>("date");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
   const [filterPayment, setFilterPayment] = useState<string>("ALL");
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0
+  });
 
-  const handleAction = (action: string, transactionId: string) => {
-    console.log(`${action} transaction ${transactionId}`);
-    // Here you would implement the actual action logic
+  // Fetch transactions from API
+  const fetchTransactions = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const params = {
+        search: searchTerm || undefined,
+        paymentMethod: filterPayment !== "ALL" ? filterPayment : undefined,
+        sortField: sortField,
+        sortDirection: sortDirection,
+        page: pagination.page,
+        limit: pagination.limit
+      };
+
+      const response: TransactionResponse = await apiService.getTransactions(params);
+      setTransactions(response.transactions);
+      setPagination(prev => ({
+        ...prev,
+        total: response.total,
+        totalPages: response.totalPages
+      }));
+    } catch (err) {
+      // Only set error if it's not a network/connection issue
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch transactions';
+      if (errorMessage.includes('fetch') || errorMessage.includes('network') || errorMessage.includes('connection')) {
+        setError('Connection failed');
+      } else {
+        setError(errorMessage);
+      }
+      console.error('Error fetching transactions:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load transactions on component mount and when filters change
+  useEffect(() => {
+    fetchTransactions();
+  }, [searchTerm, filterPayment, sortField, sortDirection, pagination.page]);
+
+  const handleAction = async (action: string, transactionId: string) => {
+    try {
+      if (action === 'approve' || action === 'reject' || action === 'flag' || action === 'unflag') {
+        await apiService.performTransactionAction(transactionId, action as any);
+        // Refresh the transactions list
+        fetchTransactions();
+      } else {
+        console.log(`${action} transaction ${transactionId}`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Failed to ${action} transaction`);
+      console.error(`Error performing ${action} on transaction:`, err);
+    }
   };
 
   const handleExport = () => {
     const csvContent = "data:text/csv;charset=utf-8," 
-      + "Date,Time,User ID,Payment Method,Amount,Status,Risk Level\n"
+      + "Date,Time,User ID,Username,Payment Method,Amount,Status,Risk Score,Description\n"
       + transactions.map(t => 
-          `${t.date},${t.time},${t.userId},${t.paymentMethod},${t.amount},${t.status},${t.riskScore}`
+          `${t.date},${t.time},${t.userId},${t.username},${t.paymentMethod},${t.amount},${t.status},${t.riskScore},${t.description}`
         ).join("\n");
     
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "transactions.csv");
+    link.setAttribute("download", `transactions_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  // Mock transaction data
-  const transactions: Transaction[] = [
-    {
-      id: "TXN_001",
-      date: "2024-01-15",
-      time: "14:30:22",
-      userId: "USR_7834",
-      username: "crypto_trader_99",
-      amount: 25000,
-      paymentMethod: 'CRYPTO',
-      status: 'FLAGGED',
-      description: "Bitcoin transfer to external wallet",
-      riskScore: 0.95
-    },
-    {
-      id: "TXN_002",
-      date: "2024-01-15",
-      time: "14:25:15",
-      userId: "USR_5621",
-      username: "john_doe_trader",
-      amount: 8500,
-      paymentMethod: 'CARD',
-      status: 'COMPLETED',
-      description: "Cryptocurrency purchase",
-      riskScore: 0.25
-    },
-    {
-      id: "TXN_003",
-      date: "2024-01-15",
-      time: "14:20:08",
-      userId: "USR_9123",
-      username: "alice_crypto",
-      amount: 45000,
-      paymentMethod: 'NET_BANKING',
-      status: 'PENDING',
-      description: "Large deposit for trading",
-      riskScore: 0.78
-    },
-    {
-      id: "TXN_004",
-      date: "2024-01-15",
-      time: "14:15:42",
-      userId: "USR_2445",
-      username: "forex_king",
-      amount: 3200,
-      paymentMethod: 'WALLET',
-      status: 'COMPLETED',
-      description: "Withdrawal to digital wallet",
-      riskScore: 0.15
-    },
-    {
-      id: "TXN_005",
-      date: "2024-01-15",
-      time: "14:10:33",
-      userId: "USR_8876",
-      username: "day_trader_pro",
-      amount: 12750,
-      paymentMethod: 'CRYPTO',
-      status: 'FAILED',
-      description: "Failed cryptocurrency transfer",
-      riskScore: 0.60
-    },
-    {
-      id: "TXN_006",
-      date: "2024-01-15",
-      time: "13:45:18",
-      userId: "USR_1234",
-      username: "investor_jane",
-      amount: 5500,
-      paymentMethod: 'CARD',
-      status: 'COMPLETED',
-      description: "Ethereum purchase",
-      riskScore: 0.10
-    },
-    {
-      id: "TXN_007",
-      date: "2024-01-15",
-      time: "13:30:55",
-      userId: "USR_9876",
-      username: "whale_trader",
-      amount: 75000,
-      paymentMethod: 'NET_BANKING',
-      status: 'FLAGGED',
-      description: "Large institutional transfer",
-      riskScore: 0.88
-    },
-    {
-      id: "TXN_008",
-      date: "2024-01-15",
-      time: "13:15:22",
-      userId: "USR_5555",
-      username: "crypto_newbie",
-      amount: 250,
-      paymentMethod: 'CARD',
-      status: 'COMPLETED',
-      description: "First-time crypto purchase",
-      riskScore: 0.05
-    }
-  ];
+  // Transactions are now fetched from the API
 
   const handleSort = (field: keyof Transaction) => {
     if (sortField === field) {
@@ -171,33 +126,16 @@ const TransactionList = () => {
     }
   };
 
-  const filteredAndSortedTransactions = transactions
-    .filter(txn => {
-      const matchesSearch = 
-        txn.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        txn.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        txn.description.toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const matchesPayment = filterPayment === "ALL" || txn.paymentMethod === filterPayment;
-      
-      return matchesSearch && matchesPayment;
-    })
-    .sort((a, b) => {
-      const aVal = a[sortField];
-      const bVal = b[sortField];
-      
-      if (typeof aVal === 'string' && typeof bVal === 'string') {
-        return sortDirection === "asc" 
-          ? aVal.localeCompare(bVal)
-          : bVal.localeCompare(aVal);
-      }
-      
-      if (typeof aVal === 'number' && typeof bVal === 'number') {
-        return sortDirection === "asc" ? aVal - bVal : bVal - aVal;
-      }
-      
-      return 0;
-    });
+  // Reset to first page when filters change
+  const handleFilterChange = (newFilter: string) => {
+    setFilterPayment(newFilter);
+    setPagination(prev => ({ ...prev, page: 1 }));
+  };
+
+  const handleSearchChange = (newSearch: string) => {
+    setSearchTerm(newSearch);
+    setPagination(prev => ({ ...prev, page: 1 }));
+  };
 
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
@@ -248,7 +186,7 @@ const TransactionList = () => {
               <Input
                 placeholder="Search by ID, username, or description..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="pl-10 bg-muted/30 border-border"
               />
             </div>
@@ -260,7 +198,7 @@ const TransactionList = () => {
                   key={method}
                   variant={filterPayment === method ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setFilterPayment(method)}
+                  onClick={() => handleFilterChange(method)}
                   className={filterPayment === method ? "cyber-button" : ""}
                 >
                   {method.replace('_', ' ')}
@@ -286,68 +224,110 @@ const TransactionList = () => {
               <Activity className="h-5 w-5 text-primary" />
               <span>Transaction History</span>
               <Badge variant="outline" className="bg-primary/20 text-primary border-primary/30">
-                {filteredAndSortedTransactions.length} transactions
+                {pagination.total} transactions
               </Badge>
             </div>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left p-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleSort('id')}
-                      className="flex items-center space-x-1 hover:text-primary"
-                    >
-                      <span>Transaction ID</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </Button>
-                  </th>
-                  <th className="text-left p-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleSort('date')}
-                      className="flex items-center space-x-1 hover:text-primary"
-                    >
-                      <span>Date & Time</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </Button>
-                  </th>
-                  <th className="text-left p-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleSort('username')}
-                      className="flex items-center space-x-1 hover:text-primary"
-                    >
-                      <span>User</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </Button>
-                  </th>
-                  <th className="text-left p-4">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => handleSort('amount')}
-                      className="flex items-center space-x-1 hover:text-primary"
-                    >
-                      <span>Amount</span>
-                      <ArrowUpDown className="h-3 w-3" />
-                    </Button>
-                  </th>
-                  <th className="text-left p-4">Payment Method</th>
-                  <th className="text-left p-4">Status</th>
-                  <th className="text-left p-4">Risk Score</th>
-                  <th className="text-left p-4">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredAndSortedTransactions.map((txn) => (
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <span className="ml-2 text-muted-foreground">Loading transactions...</span>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left p-4">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleSort('id')}
+                        className="flex items-center space-x-1 hover:text-primary"
+                      >
+                        <span>Transaction ID</span>
+                        <ArrowUpDown className="h-3 w-3" />
+                      </Button>
+                    </th>
+                    <th className="text-left p-4">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleSort('date')}
+                        className="flex items-center space-x-1 hover:text-primary"
+                      >
+                        <span>Date & Time</span>
+                        <ArrowUpDown className="h-3 w-3" />
+                      </Button>
+                    </th>
+                    <th className="text-left p-4">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleSort('username')}
+                        className="flex items-center space-x-1 hover:text-primary"
+                      >
+                        <span>User</span>
+                        <ArrowUpDown className="h-3 w-3" />
+                      </Button>
+                    </th>
+                    <th className="text-left p-4">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => handleSort('amount')}
+                        className="flex items-center space-x-1 hover:text-primary"
+                      >
+                        <span>Amount</span>
+                        <ArrowUpDown className="h-3 w-3" />
+                      </Button>
+                    </th>
+                    <th className="text-left p-4">Payment Method</th>
+                    <th className="text-left p-4">Status</th>
+                    <th className="text-left p-4">Risk Score</th>
+                    <th className="text-left p-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="text-center py-12">
+                        <div className="flex flex-col items-center space-y-4">
+                          <div className="w-16 h-16 rounded-full bg-muted/30 flex items-center justify-center">
+                            <Activity className="h-8 w-8 text-muted-foreground" />
+                          </div>
+                          <div className="text-center">
+                            <h3 className="text-lg font-medium text-foreground mb-2">
+                              {error ? 'Unable to load transactions' : 'No transactions found'}
+                            </h3>
+                            <p className="text-muted-foreground max-w-md">
+                              {error 
+                                ? 'The transaction service is currently unavailable. Please try again later or contact support if the issue persists.'
+                                : 'No transactions match your current filters. Try adjusting your search criteria or create a new transaction.'
+                              }
+                            </p>
+                            {error && (
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="mt-4"
+                                onClick={() => {
+                                  setError(null);
+                                  fetchTransactions();
+                                }}
+                              >
+                                <Activity className="h-4 w-4 mr-2" />
+                                Retry
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    transactions.map((txn) => (
                   <tr 
                     key={txn.id} 
                     className="border-b border-border hover:bg-muted/30 transition-colors"
@@ -432,10 +412,42 @@ const TransactionList = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+          
+          {/* Pagination */}
+          {!loading && pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between mt-6">
+              <div className="text-sm text-muted-foreground">
+                Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} transactions
+              </div>
+              <div className="flex items-center space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
+                  disabled={pagination.page === 1}
+                >
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+                  disabled={pagination.page === pagination.totalPages}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
       </div>
